@@ -5,18 +5,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const todoList = document.getElementById('todo-list');
     const dateDisplay = document.getElementById('date-display');
     const emptyState = document.getElementById('empty-state');
+    const themeToggle = document.getElementById('theme-toggle');
 
     // State
     let todos = JSON.parse(localStorage.getItem('todos')) || [];
+    let darkMode = localStorage.getItem('darkMode') === 'true';
 
     // Initialize
     displayDate();
     renderTodos();
+    if (darkMode) {
+        document.body.classList.add('dark-mode');
+        themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    }
 
     // Event Listeners
     addBtn.addEventListener('click', addTodo);
     todoInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') addTodo();
+    });
+
+    themeToggle.addEventListener('click', () => {
+        darkMode = !darkMode;
+        document.body.classList.toggle('dark-mode');
+        localStorage.setItem('darkMode', darkMode);
+        themeToggle.innerHTML = darkMode ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
     });
 
     // Functions
@@ -77,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         todoList.appendChild(li);
-        
+
         // Scroll to bottom of list
         li.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
@@ -107,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return todo;
         });
         saveTodos();
-        
+
         // Update UI without full re-render for better performance
         const li = document.querySelector(`li[data-id="${id}"]`);
         if (li) {
@@ -119,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Animate deletion
         element.style.opacity = '0';
         element.style.transform = 'translateX(20px)';
-        
+
         setTimeout(() => {
             todos = todos.filter(todo => todo.id !== id);
             saveTodos();
